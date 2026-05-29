@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MSVC project for foo_input_gzwav.
+
+  Recommended workflow: drop this project into the official foobar2000 SDK
+  Visual Studio solution (the one that already builds the pfc, foobar2000_SDK
+  and foobar2000_component_client projects) and add Project References to those
+  three. Then $(SolutionDir) resolves to the SDK root and the include path below
+  works as-is. Build the x64 / Release configuration.
+
+  If you build standalone, set the FB2K_SDK environment variable to the SDK root
+  and add Project References manually, or use the CMakeLists.txt instead.
+
+  Output: foo_input_gzwav.dll  ->  copy to
+          %APPDATA%\foobar2000-v2\user-components-x64\foo_input_gzwav\
+-->
+<Project DefaultTargets="Build" ToolsVersion="17.0"
+         xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration><Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration><Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{2D7A1E64-9C3B-4F0A-8B2D-7A1E649C3B4F}</ProjectGuid>
+    <RootNamespace>foo_input_gzwav</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <!-- SDK root: solution dir when nested in the SDK solution, else env var. -->
+    <Fb2kSdkDir Condition="'$(Fb2kSdkDir)'==''">$(SolutionDir)</Fb2kSdkDir>
+    <Fb2kSdkDir Condition="!Exists('$(Fb2kSdkDir)foobar2000\SDK\foobar2000.h')">$(FB2K_SDK)\</Fb2kSdkDir>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+    <WholeProgramOptimization Condition="'$(Configuration)'=='Release'">true</WholeProgramOptimization>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup>
+    <TargetName>foo_input_gzwav</TargetName>
+    <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(Fb2kSdkDir);$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+      <Optimization Condition="'$(Configuration)'=='Release'">MaxSpeed</Optimization>
+      <Optimization Condition="'$(Configuration)'=='Debug'">Disabled</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalLibraryDirectories>$(Fb2kSdkDir)foobar2000\shared;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>shared-x64.lib;shlwapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\foo_input_gzwav.cpp" />
+    <ClCompile Include="src\gzip_reader.cpp" />
+    <ClCompile Include="src\wav_parser.cpp" />
+    <ClCompile Include="src\miniz.c" />
+    <ClInclude Include="src\gzip_reader.h" />
+    <ClInclude Include="src\wav_parser.h" />
+    <ClInclude Include="src\miniz.h" />
+  </ItemGroup>
+
+  <!--
+    Add these Project References after dropping the project into the SDK
+    solution (Project > Add Reference): pfc, foobar2000_SDK,
+    foobar2000_component_client. They provide the SDK object code and the
+    DLL entry point (foobar2000_get_interface).
+  -->
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,12 @@
+# Normalize line endings; let Git handle text automatically.
+* text=auto
+
+# Windows-only tooling must stay CRLF.
+*.bat   text eol=crlf
+*.sln   text eol=crlf
+*.vcxproj text eol=crlf
+
+# Treat the sample asset and vendored amalgamation as binary/opaque.
+*.wav   binary
+src/miniz.c linguist-vendored
+src/miniz.h linguist-vendored

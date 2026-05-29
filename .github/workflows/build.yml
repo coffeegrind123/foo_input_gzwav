@@ -1,0 +1,47 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Build the actual foobar2000 component DLL on Windows with MSVC.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch foobar2000 SDK
+        shell: cmd
+        run: git clone --depth 1 https://github.com/reupen/foobar2000-sdk-unmodified.git src\foobar2000_SDK
+
+      - name: Configure (MSVC, x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build (Release)
+        run: cmake --build build --config Release
+
+      - name: Upload component
+        uses: actions/upload-artifact@v4
+        with:
+          name: foo_input_gzwav-dll
+          path: build/Release/foo_input_gzwav.dll
+          if-no-files-found: error
+
+  # Verify the SDK-independent decode core against the sample asset.
+  core-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build decode-core test
+        run: |
+          gcc -std=c11   -O2 -c src/miniz.c -o miniz.o
+          g++ -std=c++17 -O2 -Wall -Wextra test/decode_test.cpp src/gzip_reader.cpp src/wav_parser.cpp miniz.o -o decode_test
+
+      - name: Verify decode against sample (byte-identical inflate + full decode)
+        run: |
+          gunzip -c firecracker_bounce1.wav > ref.wav
+          ./decode_test firecracker_bounce1.wav ref.wav
